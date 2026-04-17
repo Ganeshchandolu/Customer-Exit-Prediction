@@ -1,0 +1,10 @@
+<svg width="800" height="600" viewBox="0 0 800 600" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="800" height="600" fill="#0F172A"/>
+  <path d="M400 100L650 200V350C650 480 550 580 400 600C250 580 150 480 150 350V200L400 100Z" fill="#1E293B" stroke="#3B82F6" stroke-width="10"/>
+  <path d="M250 400L350 350L450 450L550 250" stroke="#22C55E" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="250" cy="400" r="15" fill="#22C55E"/>
+  <circle cx="350" cy="350" r="15" fill="#22C55E"/>
+  <circle cx="450" cy="450" r="15" fill="#22C55E"/>
+  <circle cx="550" cy="250" r="15" fill="#22C55E"/>
+  <text x="400" y="550" font-family="Arial" font-size="24" fill="#64748B" text-anchor="middle">Customer Retention Protected</text>
+</svg>

@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Supabase Login Verification</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        body {
+            font-family: system-ui, sans-serif;
+            max-width: 600px;
+            margin: 40px auto;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        button {
+            background: #0070f3;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0051a2;
+        }
+
+        #status {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 4px;
+            display: none;
+        }
+
+        .success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Supabase Connection Test</h1>
+    <p>Use this page to verify your Supabase credentials independently of the Next.js app.</p>
+
+    <div class="form-group">
+        <label for="url">Supabase URL</label>
+        <input type="text" id="url" placeholder="https://your-project.supabase.co">
+    </div>
+
+    <div class="form-group">
+        <label for="key">Supabase Anon Key</label>
+        <input type="text" id="key" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...">
+    </div>
+
+    <hr style="margin: 20px 0;">
+
+    <div class="form-group">
+        <label for="email">Email</label>
+        <input type="email" id="email" placeholder="user@example.com">
+    </div>
+
+    <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password">
+    </div>
+
+    <button onclick="testLogin()">Test Login</button>
+    <button onclick="testAddCustomer()" style="background: #28a745;">Test Add Customer</button>
+
+    <div id="status"></div>
+
+    <script>
+        async function testLogin() {
+            const url = document.getElementById('url').value;
+            const key = document.getElementById('key').value;
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const statusDiv = document.getElementById('status');
+
+            statusDiv.style.display = 'block';
+            statusDiv.textContent = 'Testing connection...';
+            statusDiv.className = '';
+
+            if (!url || !key || !email || !password) {
+                statusDiv.textContent = 'Please fill in all fields.';
+                statusDiv.className = 'error';
+                return;
+            }
+
+            try {
+                const supabase = window.supabase.createClient(url, key);
+                const { data, error } = await supabase.auth.signInWithPassword({
+                    email,
+                    password
+                });
+
+                if (error) throw error;
+
+                statusDiv.textContent = 'Success! Login worked. User ID: ' + data.user.id;
+                statusDiv.className = 'success';
+                console.log('Login successful', data);
+            } catch (err) {
+                statusDiv.textContent = 'Error: ' + err.message;
+                statusDiv.className = 'error';
+                console.error('Login failed', err);
+            }
+        }
+
+        async function testAddCustomer() {
+            const url = document.getElementById('url').value;
+            const key = document.getElementById('key').value;
+            const statusDiv = document.getElementById('status');
+
+            statusDiv.style.display = 'block';
+            statusDiv.textContent = 'Testing customer creation...';
+            statusDiv.className = '';
+
+            try {
+                const supabase = window.supabase.createClient(url, key);
+
+                // Get current user
+                const { data: { user }, error: userError } = await supabase.auth.getUser();
+                if (userError || !user) throw new Error("Please log in first (click Test Login)");
+
+                const { data, error } = await supabase.from('customers').insert({
+                    user_id: user.id,
+                    name: 'Test Customer',
+                    email: 'test@example.com'
+                }).select();
+
+                if (error) throw error;
+
+                statusDiv.textContent = 'Success! Added customer. Table exists and policies are working.';
+                statusDiv.className = 'success';
+            } catch (err) {
+                statusDiv.textContent = 'Error adding customer: ' + (err.message || JSON.stringify(err));
+                statusDiv.className = 'error';
+                console.error(err);
+
+                if (err.message && err.message.includes('relation "public.customers" does not exist')) {
+                    statusDiv.innerHTML += '<br><strong>Diagnosis: The tables do not exist. You need to run the SQL script in Supabase.</strong>';
+                }
+            }
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LMS Integration Demo</title>
+    <style>
+        body {
+            font-family: -apple-system, system-ui, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem;
+            line-height: 1.5;
+        }
+
+        .card {
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            margin-bottom: 0.5rem;
+        }
+
+        h2 {
+            margin-top: 0;
+            font-size: 1.25rem;
+        }
+
+        button {
+            background: #0f172a;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        button:hover {
+            background: #334155;
+        }
+
+        button.danger {
+            background: #ef4444;
+        }
+
+        button.danger:hover {
+            background: #b91c1c;
+        }
+
+        pre {
+            background: #f1f5f9;
+            padding: 1rem;
+            border-radius: 4px;
+            overflow-x: auto;
+        }
+
+        .status {
+            margin-top: 1rem;
+            padding: 1rem;
+            border-radius: 4px;
+            display: none;
+        }
+
+        .success {
+            background: #dcfce7;
+            color: #166534;
+            display: block;
+        }
+
+        .error {
+            background: #fee2e2;
+            color: #991b1b;
+            display: block;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>LMS Integration Demo</h1>
+    <p class="text-gray-600">This page simulates your external Learning Management System (LMS).</p>
+
+    <div class="card">
+        <h2>1. Connection Status</h2>
+        <div id="connectionStatus">Initializing...</div>
+        <p style="font-size: 0.8rem; color: #64748b;">(Using User ID from local settings)</p>
+    </div>
+
+    <div class="card">
+        <h2>2. Simulate Student Actions</h2>
+        <p>Click these buttons to send behavior data to your Prediction System:</p>
+
+        <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+            <button class="btn btn-success" onclick="simulateGoodStudent()" title="Stable usage, high completion">
+                ✅ Finish Lesson (Good)
+            </button>
+            <button class="btn btn-warning" onclick="simulateStrugglingStudent()" title="Low usage, some errors">
+                ⚠️ Fail Quiz 3x (High Risk)
+            </button>
+            <button class="btn btn-danger" onclick="simulateDropout()" title="No activity for 30+ days">
+                🔴 Inactive for 30 Days
+            </button>
+            <!-- NEW OPTIONS -->
+            <button class="btn" style="background: #6366f1; color: white;" onclick="simulateSupportHeavy()" title="Frequent support tickets">
+                🎫 High Support Friction
+            </button>
+            <button class="btn" style="background: #06b6d4; color: white;" onclick="simulateTechnicalStruggle()" title="High system error count">
+                🛠️ Technical Struggle
+            </button>
+            <button class="btn" style="background: #fcd34d; color: #333;" onclick="simulateLowAdoption()" title="Low feature utilization">
+                📉 Low Feature Adoption
+            </button>
+            <button class="btn" style="background: #10b981; color: white;" onclick="simulatePowerUser()" title="High usage, zero risk">
+                🚀 Power User (0% Risk)
+            </button>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>3. API Response</h2>
+        <pre id="responseOutput">Waiting for action...</pre>
+    </div>
+
+    <script src="/lms-tracker.js"></script>
+    <script>
+        // CONFIGURATION: We try to auto-detect, but in real LMS you hardcode these
+        // We will prompt user for ID if not found
+        let userId = "86b316df-a064-4e51-b1fd-d67ca1e1e521";
+        
+        function initDemo() {
+            if (userId) {
+
+                // Initialize the tracker
+                window.LMSAnalytics.init(userId, "/api/analytics/collect");
+                document.getElementById("connectionStatus").innerHTML = `✅ Connected as <strong>User: ...${userId.slice(-6)}</strong>`;
+            } else {
+                document.getElementById("connectionStatus").innerHTML = `❌ <strong>Not Connected</strong>. Refresh to enter User ID.`;
+            }
+        }
+
+        async function sendData(studentProfile) {
+            const output = document.getElementById("responseOutput");
+            output.textContent = "Sending data...";
+
+            if (!userId) {
+                output.textContent = "Error: User ID missing. Refresh page.";
+                return;
+            }
+
+            try {
+                const result = await window.LMSAnalytics.track(studentProfile);
+                output.textContent = JSON.stringify(result, null, 2);
+
+                if (result.success) {
+                    output.className = "status success";
+                } else {
+                    output.className = "status error";
+                }
+            } catch (e) {
+                output.textContent = "Error: " + e.message;
+                output.className = "status error";
+            }
+        }
+
+        const TEST_CUSTOMER_ID = "4588b4f0-d6c3-408b-b3a1-a124a75b67bc";
+        const TEST_CUSTOMER_EMAIL = "ganeshchandolu2005@gmail.com";
+        const DASHBOARD_USER_ID = "86b316df-a064-4e51-b1fd-d67ca1e1e521";
+
+
+
+
+        function simulateGoodStudent() {
+            sendData({
+                id: TEST_CUSTOMER_ID,
+                name: "Ganesh",
+                email: TEST_CUSTOMER_EMAIL,
+                dashboard_user_id: DASHBOARD_USER_ID,
+                sessions: 20,
+// ... (rest of the code update)
+                pageViews: 150,
+                avgDuration: 45,
+                daysSinceActive: 0,
+                completionPercentage: 95,
+                errors: 0,
+                tickets: 0
+            });
+        }
+
+        function simulateStrugglingStudent() {
+            sendData({
+                id: TEST_CUSTOMER_ID,
+                name: "Ganesh",
+                email: TEST_CUSTOMER_EMAIL,
+                dashboard_user_id: DASHBOARD_USER_ID,
+                sessions: 5,
+                pageViews: 20,
+                avgDuration: 5,
+                daysSinceActive: 2,
+                completionPercentage: 10,
+                errors: 15, 
+                tickets: 3
+            });
+        }
+
+        function simulateDropout() {
+            sendData({
+                id: TEST_CUSTOMER_ID,
+                name: "Ganesh",
+                email: TEST_CUSTOMER_EMAIL,
+                dashboard_user_id: DASHBOARD_USER_ID,
+                sessions: 1,
+                pageViews: 2,
+                avgDuration: 1,
+                daysSinceActive: 35, 
+                completionPercentage: 0,
+                errors: 0,
+                tickets: 0
+            });
+        }
+
+        function simulateSupportHeavy() {
+            sendData({
+                id: TEST_CUSTOMER_ID,
+                name: "Ganesh",
+                email: TEST_CUSTOMER_EMAIL,
+                dashboard_user_id: DASHBOARD_USER_ID,
+                sessions: 15,
+                pageViews: 60,
+                avgDuration: 20,
+                daysSinceActive: 1,
+                completionPercentage: 50,
+                errors: 2,
+                tickets: 8 // Focus of this test
+            });
+        }
+
+        function simulateTechnicalStruggle() {
+            sendData({
+                id: TEST_CUSTOMER_ID,
+                name: "Ganesh",
+                email: TEST_CUSTOMER_EMAIL,
+                dashboard_user_id: DASHBOARD_USER_ID,
+                sessions: 10,
+                pageViews: 40,
+                avgDuration: 10,
+                daysSinceActive: 0,
+                completionPercentage: 30,
+                errors: 25, // Focus of this test
+                tickets: 2
+            });
+        }
+
+        function simulateLowAdoption() {
+            sendData({
+                id: TEST_CUSTOMER_ID,
+                name: "Ganesh",
+                email: TEST_CUSTOMER_EMAIL,
+                dashboard_user_id: DASHBOARD_USER_ID,
+                sessions: 3,
+                pageViews: 10,
+                avgDuration: 5,
+                daysSinceActive: 6,
+                completionPercentage: 5, // Focus of this test
+                errors: 0,
+                tickets: 1
+            });
+        }
+
+        function simulatePowerUser() {
+            sendData({
+                id: TEST_CUSTOMER_ID,
+                name: "Ganesh",
+                email: TEST_CUSTOMER_EMAIL,
+                dashboard_user_id: DASHBOARD_USER_ID,
+                sessions: 50,
+                pageViews: 400,
+                avgDuration: 60,
+                daysSinceActive: 0,
+                completionPercentage: 100,
+                errors: 0,
+                tickets: 0
+            });
+        }
+
+
+
+        // Slight delay to ensure script loaded
+        setTimeout(initDemo, 500);
+    </script>
+    <!-- Churn Prediction Tracker -->
+    <script src="http://localhost:3000/lms-tracker.js"></script>
+    <script>
+      LMSAnalytics.init({
+        id: "4588b4f0-d6c3-408b-b3a1-a124a75b67bc",
+        name: "Ganesh",
+        email: "ganeshchandolu2005@gmail.com",
+        dashboard_user_id: "86b316df-a064-4e51-b1fd-d67ca1e1e521",
+
+
+        sessions: 1,
+        pageViews: 1,
+        daysSinceActive: 0,
+        completionPercentage: 0,
+        errors: 0,
+        tickets: 0
+      });
+    </script>
+</body>
+
+
+</html>

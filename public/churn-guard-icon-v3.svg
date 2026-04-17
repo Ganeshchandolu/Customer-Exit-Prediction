@@ -1,0 +1,30 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="shieldGradient" x1="256" y1="0" x2="256" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0F172A"/>
+      <stop offset="1" stop-color="#1E293B"/>
+    </linearGradient>
+    <linearGradient id="pulseGradient" x1="0" y1="0" x2="512" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#3B82F6"/>
+      <stop offset="1" stop-color="#06B6D4"/>
+    </linearGradient>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="15" result="blur"/>
+      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+    </filter>
+  </defs>
+  
+  <!-- Shield Background -->
+  <path d="M256 32L56 120V240C56 372.5 142.5 491.5 256 512C369.5 491.5 456 372.5 456 240V120L256 32Z" fill="url(#shieldGradient)" stroke="#334155" stroke-width="8"/>
+  
+  <!-- Inner Shield Border -->
+  <path d="M256 56L80 133.5V240C80 355 156.5 460.5 256 478.5C355.5 460.5 432 355 432 240V133.5L256 56Z" stroke="rgba(255,255,255,0.1)" stroke-width="4" fill="none"/>
+
+  <!-- Pulse/Graph Line -->
+  <path d="M120 320L190 320L240 200L310 350L370 240L400 240" stroke="url(#pulseGradient)" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)"/>
+
+  <!-- Data Points -->
+  <circle cx="240" cy="200" r="16" fill="#06B6D4" filter="url(#glow)"/>
+  <circle cx="310" cy="350" r="16" fill="#3B82F6" filter="url(#glow)"/>
+  <circle cx="370" cy="240" r="16" fill="#06B6D4" filter="url(#glow)"/>
+</svg>

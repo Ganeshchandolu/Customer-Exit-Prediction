@@ -1,0 +1,21 @@
+{
+  "features": [
+    "tenure",
+    "usage_frequency",
+    "monthly_charges",
+    "total_charges",
+    "contract_type",
+    "payment_method",
+    "support_calls"
+  ],
+  "weights": [
+    -6.174208825744725,
+    -8.734839794076214,
+    4.666012186717798,
+    -2.6228468357209307,
+    -5.429707615089595,
+    -1.9369623946125172,
+    9.492775004540366
+  ],
+  "bias": 3.7958703869679264
+}
